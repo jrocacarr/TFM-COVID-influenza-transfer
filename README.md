@@ -43,7 +43,7 @@ Inclou alguns datasets derivats versionats i els fitxers de metadades necessaris
   - `sequence_metadata.csv`: informació associada a les seqüències.
   - `feature_audit.csv`: auditoria de les variables d'entrada.
 
-També hi ha les carpetes `raw/`, `interim/` i `processed/`, destinades respectivament a dades originals, dades intermèdies i datasets processats. Les dades que s'hi generen o s'hi descarreguen no es versionen; actualment, `interim/` i `processed/` només tenen el fitxer de control `.gitkeep`.
+El procés de treball preveu `data/raw/`, `data/interim/` i `data/processed/` per a dades originals, intermèdies i datasets processats, respectivament. Aquestes dades locals s'exclouen de Git. A la versió actual del repositori, `raw/` no hi consta i `interim/` i `processed/` només contenen el fitxer de control `.gitkeep`.
 
 El detall de les fonts, les rutes esperades, els formats i les condicions d'ús es troba a [`data/README.md`](data/README.md). Els CSV i l'arxiu NPZ versionats utilitzen Git LFS.
 
@@ -89,7 +89,7 @@ Conté proves unitàries per a les arquitectures de deep learning, l'avaluació,
 ### `models/` i `results/` — Artefactes generats
 
 - `models/` està reservada als checkpoints i models entrenats. Al repositori només s'hi manté `.gitkeep`.
-- `results/` és la destinació dels resultats experimentals, com ara mètriques, prediccions i figures. Els resultats generats localment no es versionen.
+- `results/` és la destinació prevista dels resultats experimentals, com ara mètriques, prediccions i figures. No hi ha contingut de resultats versionat actualment; els artefactes generats localment s'exclouen de Git.
 
 ### Fitxers de l'arrel
 
