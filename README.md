@@ -1,36 +1,104 @@
 # Predicció de la gravetat i impacte de brots epidèmics
 
-Projecte de recerca del TFM. El repositori conté dues línies complementàries:
+Projecte de recerca del TFM sobre l'impacte epidemiològic de la COVID-19 i la predicció de mortalitat reportada. El repositori agrupa dues línies de treball:
 
-1. Construcció d'índexs descriptius d'impacte epidemiològic i vulnerabilitat contextual.
-2. Predicció de mortalitat reportada futura mitjançant models clàssics i xarxes neuronals, amb avaluació temporal, geogràfica i interpretabilitat.
+1. Construcció i anàlisi d'índexs descriptius d'impacte epidemiològic i vulnerabilitat contextual.
+2. Predicció de mortalitat reportada futura amb models estadístics, models d'aprenentatge automàtic i xarxes neuronals, incloent-hi avaluació temporal, geogràfica i interpretabilitat.
 
 ## Abast i definicions
 
-- **IES**: índex d'impacte epidemiològic-sanitari, basat en transmissibilitat i mortalitat. La dimensió clínica s'analitza com a extensió quan la cobertura ho permet.
-- **VSE**: component de vulnerabilitat socioeconòmica, construït amb indicadors demogràfics, econòmics i de condicions de vida.
-- **IGC**: combinació de l'IES i el VSE amb ponderació principal 0,75/0,25 i anàlisi de sensibilitat.
+- **IES**: índex d'impacte epidemiològic-sanitari.
+- **VSE**: component de vulnerabilitat socioeconòmica.
+- **IGC**: índex global que integra les dimensions d'impacte epidemiològic i vulnerabilitat contextual.
 
-En la implementació actual, el VSE no incorpora encara un component climàtic explícit. Les variables climàtiques es conserven al panell i s'utilitzen com a predictors contextuals als experiments predictius. Per tant, l'IGC actual no s'ha de descriure com un índex climàtic i socioeconòmic complet.
+En la implementació actual, el VSE no incorpora encara un component climàtic explícit. Les variables climàtiques es conserven al panell i s'utilitzen com a predictors contextuals en els experiments predictius. Per tant, l'IGC actual no s'ha de descriure com un índex climàtic i socioeconòmic complet.
 
 Els objectius predictius mensuals i setmanals són proxies de mortalitat reportada futura. No són escales clíniques universals de gravetat ni s'han d'interpretar com a mesures causals.
 
-## Estructura del repositori
+## Estructura i contingut del repositori
 
-```text
-.
-├── configs/                 # Configuracions de fonts i experiments
-├── data/                    # Datasets versionats i dades locals
-├── docs/                    # Diccionari i decisions metodològiques
-├── notebooks/               # Auditoria, construcció d'índexs i experiments
-├── scripts/                 # Punts d'entrada executables
-├── src/epipred/             # Codi modular del projecte
-├── tests/                   # Proves unitàries
-├── models/                  # Checkpoints i models entrenats (no versionats)
-└── results/                 # Mètriques, prediccions i figures (no versionats)
-```
+A continuació es descriuen els directoris i els fitxers principals que formen part del repositori. Les carpetes de dades d'origen, resultats i checkpoints poden contenir fitxers locals que no es versionen a Git.
 
-Les dades originals i els fitxers intermedis de `data/raw/`, `data/interim/` i `data/processed/` s'exclouen de Git. Alguns datasets derivats i els artefactes preparats per al deep learning que es troben directament a `data/` sí que estan versionats. Consulta `data/README.md` per conèixer les fonts, els formats esperats i els passos de preparació.
+### `configs/` — Configuració
+
+Conté els fitxers YAML que defineixen fonts, objectius i experiments:
+
+- `sources.yaml`: fonts de dades i paràmetres de descàrrega.
+- `model.yaml`: paràmetres generals dels experiments i de l'aprenentatge profund.
+- `monthly_model.yaml` i `weekly_model.yaml`: conjunts de predictors, particions temporals, preprocessament, models i mètriques dels experiments mensuals i setmanals.
+- `monthly_target.yaml` i `weekly_target.yaml`: definició dels objectius predictius mensual i setmanal.
+- `target.yaml`: configuració addicional de l'objectiu a quatre setmanes.
+- `transfer.yaml`: dominis, arquitectures, checkpoints i estratègies previstes per a transfer learning.
+- `figures.yaml`: opcions per a l'exportació de figures.
+
+### `data/` — Datasets i documentació de dades
+
+Inclou alguns datasets derivats versionats i els fitxers de metadades necessaris per documentar les dades preparades:
+
+- `dataset_epidemiologic_v2.csv`: panell epidemiològic general utilitzat com a base per a la construcció del conjunt posterior.
+- `dataset_epidemiologic_igcc_v1.csv`: versió del panell amb les variables i els índexs utilitzats en la línia d'anàlisi corresponent.
+- `deep_learning_igcc_kaggle/`: dades preparades per als experiments seqüencials de deep learning:
+  - `sequences_igcc.npz`: seqüències i objectius empaquetats.
+  - `metadata.json`: metadades de construcció, variables, particions i dimensions.
+  - `sequence_metadata.csv`: informació associada a les seqüències.
+  - `feature_audit.csv`: auditoria de les variables d'entrada.
+
+També hi ha les carpetes `raw/`, `interim/` i `processed/`, destinades respectivament a dades originals, dades intermèdies i datasets processats. Les dades que s'hi generen o s'hi descarreguen no es versionen; actualment, `interim/` i `processed/` només tenen el fitxer de control `.gitkeep`.
+
+El detall de les fonts, les rutes esperades, els formats i les condicions d'ús es troba a [`data/README.md`](data/README.md). Els CSV i l'arxiu NPZ versionats utilitzen Git LFS.
+
+### `docs/` — Documentació metodològica
+
+- `data_dictionary.md`: diccionari de variables, identificadors, freqüències, objectius i arquitectures.
+- `methodology_decisions.md`: decisions metodològiques, criteris d'avaluació i limitacions del projecte.
+
+### `notebooks/` — Notebooks de treball
+
+Conté els notebooks numerats que organitzen les diferents fases de l'estudi:
+
+- `00_Construccio_Dataset.ipynb`: construcció i preparació del conjunt de dades.
+- `01_Exploratory_Data_Analysis.ipynb`: anàlisi exploratòria.
+- `02_Baseline_models.ipynb`: models de referència.
+- `03_Forecasting_casos_i_defuncions.ipynb`: experiments de predicció de casos i defuncions.
+- `04_deep_learning.ipynb`: experiments amb xarxes neuronals.
+- `05_Transfer_learning.ipynb`: experiments de transfer learning.
+- `06_few-shot_learning.ipynb`: experiments de few-shot learning.
+
+El subdirectori `Notebooks ja executats/` conserva materials de treball i execucions anteriors, incloent-hi `build_dataset_unic.py`, `IC construction.ipynb` i notebooks experimentals complementaris. Aquests fitxers documenten processos i proves desenvolupats durant el projecte; els punts d'entrada modulars actuals també es troben a `scripts/` i `src/`.
+
+### `scripts/` — Scripts executables i utilitats
+
+Agrupa els punts d'entrada per preparar dades, entrenar models, avaluar-los i generar resultats. Entre els principals:
+
+- Preparació i inspecció de dades: `build_dataset.py`, `build_master_dataset.py`, `download_who.py`, `download_worldbank.py`, `process_cru_cy.py`, `inspect_sources.py` i `audit_country_codes.py`.
+- Models i entrenament: `train_baselines.py`, `train_monthly_baselines.py`, `train_weekly_baselines.py`, `train_deep_learning.py` i `train_transfer_learning.py`.
+- Avaluació i interpretabilitat: scripts `run_loro_*.py`, `run_weekly_loro.py`, `run_shap*.py` i `run_weekly_shap.py`.
+- Preparació i experiments específics de deep learning: `prepare_deep_learning_igcc.py`, `deep_models.py`, `kaggle_train_igcc.py` i `kaggle_transformer_experiment.py`.
+- Exportació de figures: `export_tikz_figures.py`.
+
+La carpeta també conté alguns notebooks d'experimentació complementària. Consulta els scripts i els fitxers de configuració per conèixer els arguments i les entrades requerides per a cada execució.
+
+### `src/epipred/` — Codi Python modular
+
+Conté la implementació reutilitzable del projecte, separada per responsabilitats: configuració, descàrrega de dades, preparació i generació de variables, models clàssics, entrenament mensual i setmanal, arquitectures i entrenament profund, avaluació, interpretabilitat i transfer learning.
+
+### `tests/` — Proves
+
+Conté proves unitàries per a les arquitectures de deep learning, l'avaluació, la generació de variables, el preprocessament i els processos d'entrenament mensual i setmanal.
+
+### `models/` i `results/` — Artefactes generats
+
+- `models/` està reservada als checkpoints i models entrenats. Al repositori només s'hi manté `.gitkeep`.
+- `results/` és la destinació dels resultats experimentals, com ara mètriques, prediccions i figures. Els resultats generats localment no es versionen.
+
+### Fitxers de l'arrel
+
+- `pyproject.toml`: metadades del paquet, dependències, instal·lació i configuració de pytest.
+- `requirements.txt`: llista alternativa de dependències.
+- `.gitignore`: exclusions de dades locals, entorns, checkpoints, resultats i fitxers temporals.
+- `.gitattributes`: configuració de Git LFS.
+- `.github/workflows/tests.yml`: flux d'integració contínua per executar les proves.
+- `LICENSE`: llicència del repositori.
 
 ## Requisits i instal·lació
 
@@ -56,7 +124,7 @@ python -m pip install -e ".[dev]"
 
 ## Execució
 
-Executa les ordres des de l'arrel del repositori.
+Executa les ordres des de l'arrel del repositori. Els scripts necessiten els datasets locals descrits a `data/README.md` i les rutes indicades als fitxers de `configs/`.
 
 ### Proves
 
@@ -64,9 +132,10 @@ Executa les ordres des de l'arrel del repositori.
 pytest -q
 ```
 
-### Models clàssics setmanals
+### Models clàssics
 
 ```bash
+python -m scripts.train_monthly_baselines
 python -m scripts.train_weekly_baselines
 ```
 
@@ -76,13 +145,13 @@ python -m scripts.train_weekly_baselines
 python -m scripts.train_deep_learning
 ```
 
-Per afegir l'avaluació geogràfica Leave-One-Region-Out (LORO):
+Per afegir l'avaluació geogràfica Leave-One-Region-Out (LORO), quan estigui suportada per la configuració i les dades de l'experiment:
 
 ```bash
 python -m scripts.train_deep_learning --loro
 ```
 
-### Interpretabilitat: Tree SHAP i Gradient SHAP
+### Interpretabilitat
 
 ```bash
 python -m scripts.run_shap
@@ -94,15 +163,14 @@ python -m scripts.run_shap
 python -m scripts.train_transfer_learning
 ```
 
-L'execució de transfer learning requereix dades de destí harmonitzades i checkpoints compatibles amb l'arquitectura, les variables, l'ordre de les variables i les dimensions esperades.
-
-Els scripts necessiten els panells locals descrits a `data/README.md`. L'entrenament profund desa checkpoints a `models/` i mètriques o prediccions a `results/`. Aquests artefactes locals no es versionen a Git.
+La transferència requereix dades de destí harmonitzades i checkpoints compatibles en arquitectura, variables, ordre de predictors i dimensions. La configuració actual contempla grip A i grip espanyola, però això no implica que les dades ni els resultats d'aquests experiments estiguin inclosos al repositori.
 
 ## Reproducibilitat i límits d'interpretació
 
 - Les particions temporals, les purgues, els predictors i els objectius es defineixen a `configs/`.
-- Els imputadors i escaladors s'ajusten únicament amb les dades d'entrenament, per evitar filtracions d'informació entre particions.
-- La transferència s'executa només quan existeixen dades harmonitzades i checkpoints compatibles en arquitectura, variables, ordre i dimensions.
+- Els imputadors i escaladors s'ajusten únicament amb les dades d'entrenament per evitar filtracions d'informació entre particions.
+- Les dades absents no s'han d'interpretar automàticament com a zeros.
+- La transferència només es pot considerar executada quan hi ha dades harmonitzades, checkpoints compatibles i mètriques calculades.
 - SHAP descriu contribucions al comportament del model; no demostra causalitat.
 
 Les fonts, la cobertura, les transformacions i les decisions de preparació de dades estan documentades a `data/README.md` i a `docs/`.
