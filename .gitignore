@@ -1,3 +1,4 @@
+
 # Python environments and caches
 .venv/
 venv/
@@ -13,27 +14,16 @@ __pycache__/
 .env.*
 !.env.example
 
-# Data are intentionally not versioned; check source licences first.
-data/raw/*
+# Raw data
+# Keep original datasets, excluding CRU climate .per files
+data/raw/*.per
+data/raw/**/*.per
+
+# Intermediate and temporary data
 data/interim/*
 data/processed/*
-!data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
-
-# Models and generated experiment outputs
-models/*
-!models/.gitkeep
-results/*
-!results/.gitkeep
-!results/figures/
-!results/metrics/
-results/figures/*
-results/metrics/*
-*.joblib
-*.pt
-*.pth
-*.pkl
 
 # LaTeX build artefacts
 *.aux
@@ -54,13 +44,11 @@ results/metrics/*
 Thumbs.db
 .vscode/
 .idea/
-
-data2/COVID19.csv
-
-# macOS metadata
 __MACOSX/
-.DS_Store
 ._*
 
 # Python package build metadata
 *.egg-info/
+
+# Unrelated data
+data2/COVID19.csv
